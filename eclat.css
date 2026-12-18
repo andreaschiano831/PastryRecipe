@@ -1,0 +1,234 @@
+/* ════════════════════════════════════════════════════════════════════
+   ÉCLAT OS — tema e interfaccia per Recipe-and-more
+   Solo aspetto: ogni regola vale con body.t-eclat, gli altri temi restano
+   identici. Nessun ID, funzione o comportamento dell'app viene toccato.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── Con gli altri temi gli elementi aggiunti spariscono e il layout resta quello originale ── */
+.ex-brand,.ex-login{display:contents}
+.ex-hero3d,.ex-stats,.ex-stage,.ex-eyebrow{display:none}
+body.t-eclat .ex-brand,body.t-eclat .ex-login{display:flex}
+body.t-eclat .ex-hero3d,body.t-eclat .ex-stage{display:block}
+body.t-eclat .ex-stats,body.t-eclat .ex-eyebrow{display:inline-flex}
+body.t-eclat .ex-stats{display:flex}
+.ex-no3d .ex-stage-slot{display:none}
+
+/* ── Token del tema ── */
+body.t-eclat{
+  --bg:#EEF1EA;--bg2:#E4E9DE;--bg3:#D5DCCC;
+  --ink:#151914;--ink2:#2F372D;
+  --gold:#34462E;--gold2:#4A6340;--gold3:#86AE2C;
+  --glow:rgba(134,174,44,.16);--rim:rgba(52,70,46,.12);--cb:rgba(52,70,46,.17);
+  --smoke:#5E675B;--smoke2:#7A8376;--smoke3:#A7AFA1;
+  --card:#FCFDFA;--ctrl:#EEF2E8;
+  --sh:0 1px 0 rgba(255,255,255,.7) inset,0 10px 28px -16px rgba(20,28,17,.22);
+  --shm:0 24px 60px -24px rgba(20,28,17,.32);
+  --r:14px;
+  --ex-lime:#8BB62E;--ex-olive:#34462E;--ex-caramel:#C78B3B;--ex-rasp:#B3243F;
+  --ex-glass:rgba(255,255,255,.68);--ex-glass-hi:rgba(255,255,255,.86);--ex-line:rgba(255,255,255,.9);
+  --ex-amb:
+    radial-gradient(1100px 700px at 8% 100%,rgba(89,111,78,.30),transparent 60%),
+    radial-gradient(900px 600px at 92% 4%,rgba(199,139,59,.14),transparent 60%),
+    radial-gradient(800px 600px at 84% 92%,rgba(139,182,46,.18),transparent 60%),
+    linear-gradient(165deg,#F6F7F2 0%,#E7ECE2 55%,#DDE4D6 100%);
+  --ex-ease:cubic-bezier(.2,.8,.2,1);
+  --ex-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  background:var(--ex-amb) fixed!important;color:var(--ink);
+}
+body.t-eclat ::selection{background:rgba(139,182,46,.32)}
+body.t-eclat ::-webkit-scrollbar-thumb{background:rgba(52,70,46,.28)!important;border-radius:99px}
+body.t-eclat :focus-visible{outline:2px solid var(--ex-lime);outline-offset:2px}
+
+/* lo sfondo ambientale si vede sotto le schermate principali */
+body.t-eclat #landing,body.t-eclat #app{background:transparent!important}
+body.t-eclat #pwd,body.t-eclat .ck,body.t-eclat .st,body.t-eclat .lib-view,body.t-eclat #recipePanelBg{background:var(--ex-amb) fixed!important}
+
+/* numeri tecnici in monospazio */
+body.t-eclat .td-sc,body.t-eclat .td-r,body.t-eclat .cd-val,body.t-eclat .cd-tot,body.t-eclat .ck-q,body.t-eclat .ck-time,
+body.t-eclat .ck-dose span,body.t-eclat #app .dose-box .dose-val,body.t-eclat .cnt-row,body.t-eclat .card-num,
+body.t-eclat #rpDose,body.t-eclat #rpXlbl{font-family:var(--ex-mono)!important;letter-spacing:-.02em}
+
+/* ═════════════ ACCESSO ═════════════ */
+body.t-eclat #pwd{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;align-content:center;
+  padding:max(24px,env(safe-area-inset-top)) max(clamp(16px,4vw,48px),calc((100vw - 1360px)/2));box-sizing:border-box;overflow-y:auto}
+body.t-eclat #pwd::before,body.t-eclat #pwd::after{content:none!important}
+body.t-eclat #pwd[style*="display: none"],body.t-eclat #pwd[style*="display:none"]{display:none!important}
+body.t-eclat .ex-login{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  background:var(--ex-glass-hi);border:1px solid var(--ex-line);border-radius:32px;padding:clamp(28px,4vw,46px);
+  box-shadow:var(--shm);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:exRise .7s var(--ex-ease) both}
+body.t-eclat .ex-eyebrow{font:700 .68rem/1 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin:0 0 18px;
+  display:inline-flex;align-items:center;gap:8px}
+body.t-eclat .ex-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ex-lime);box-shadow:0 0 0 4px rgba(139,182,46,.18)}
+body.t-eclat #pwd .pwd-logo{width:64px!important;height:64px!important;margin:0 0 18px!important;border:0!important;box-shadow:0 10px 24px -12px rgba(20,28,17,.4)!important;
+  border-radius:20px!important;overflow:hidden;background:#fff!important}
+body.t-eclat #pwd .pwd-logo::before,body.t-eclat #pwd .pwd-logo::after{content:none!important}
+body.t-eclat #pwd .pwd-logo img{width:100%;height:100%;object-fit:cover}
+body.t-eclat #pwd .pwd-h{font:600 clamp(2.4rem,5vw,3.3rem)/1.02 'Cormorant Garamond',serif!important;font-style:normal!important;letter-spacing:-.015em;color:var(--ink)!important;margin:0 0 10px!important;text-align:left!important}
+body.t-eclat #pwd .pwd-sub{font:500 .95rem/1.55 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--smoke)!important;margin:0 0 26px!important;text-align:left!important}
+body.t-eclat #pwd .pwd-sub::before,body.t-eclat #pwd .pwd-sub::after,body.t-eclat #pwd .pwd-h::after{content:none!important;display:none!important}
+body.t-eclat #pwd .pwd-form{width:100%;max-width:none!important;align-items:stretch!important;margin:0!important}
+body.t-eclat .wl-google{width:100%;height:54px;border-radius:999px!important;border:0!important;justify-content:center;gap:12px;
+  background:linear-gradient(135deg,#34462E,#151914)!important;color:#fff!important;font:600 .95rem 'DM Sans',sans-serif!important;
+  box-shadow:0 18px 36px -14px rgba(52,70,46,.6)!important;transition:transform .2s var(--ex-ease),box-shadow .2s}
+body.t-eclat .wl-google svg{background:#fff;border-radius:50%;padding:4px;width:26px;height:26px;box-sizing:border-box}
+body.t-eclat .wl-google:hover{transform:translateY(-1px);box-shadow:0 22px 40px -14px rgba(52,70,46,.7)!important}
+body.t-eclat .wl-google:active{scale:.98}
+body.t-eclat #pwd .pwd-err{text-align:left!important;font-family:'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;font-size:.82rem!important;color:#A8323C!important}
+body.t-eclat #pwd .pwd-hint{text-align:left!important;font:400 .78rem/1.5 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--smoke2)!important;margin-top:16px!important}
+body.t-eclat #wlAccounts{width:100%}
+body.t-eclat .ex-stage{position:relative;height:min(78vh,620px);min-height:420px;border-radius:34px;overflow:hidden;
+  background:radial-gradient(120% 85% at 50% 36%,rgba(255,255,255,.94) 0%,rgba(239,243,233,.6) 48%,rgba(196,209,186,.55) 100%);
+  border:1.5px solid var(--ex-line);box-shadow:inset 0 1px 0 #fff,inset 0 -70px 100px -60px rgba(52,70,46,.24),var(--shm);animation:exRise .8s .08s var(--ex-ease) both}
+body.t-eclat .ex-stage-slot{position:absolute;inset:0}
+body.t-eclat .ex-badge{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;
+  background:var(--ex-glass-hi);border:1px solid #fff;box-shadow:0 12px 26px -12px rgba(20,28,17,.25);font:600 .74rem 'DM Sans',sans-serif;color:var(--ink);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+body.t-eclat .ex-badge i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#34462E,#151914);color:#E6F2D2;font-style:normal;font-size:.8rem}
+body.t-eclat .ex-badge small{display:block;font:500 .66rem var(--ex-mono);color:var(--smoke)}
+body.t-eclat .ex-b1{top:18px;left:18px}
+body.t-eclat .ex-b2{bottom:18px;right:18px}
+@media(max-width:900px){
+  body.t-eclat #pwd{grid-template-columns:1fr;gap:14px;align-content:start;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:28px}
+  body.t-eclat .ex-stage{order:-1;height:42vh;min-height:280px;border-radius:28px}
+  body.t-eclat .ex-login{border-radius:28px}
+  body.t-eclat .ex-b2{display:none}
+}
+
+/* home: vedi eclat-atelier.css (layout originale centrato) */
+/* ═════════════ RICETTARIO ═════════════ */
+body.t-eclat #app{padding-left:clamp(10px,2.4vw,28px);padding-right:clamp(10px,2.4vw,28px);box-sizing:border-box}
+@media(max-width:700px){
+  body.t-eclat #app{padding-left:0;padding-right:0}
+  body.t-eclat .app-hd{width:auto;margin:8px 8px 0!important;border-radius:20px!important}
+  body.t-eclat #app .cnt-row{font-size:.68rem!important}
+}
+body.t-eclat .app-hd{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:50;margin:10px auto 0!important;max-width:1360px;width:100%;box-sizing:border-box;
+  background:rgba(255,255,255,.72)!important;border:1px solid var(--ex-line)!important;border-radius:24px!important;box-shadow:var(--sh)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+body.t-eclat .app-hd::before,body.t-eclat .app-hd::after{content:none!important}
+body.t-eclat .hd-title h1{font-weight:600!important;font-style:normal!important;letter-spacing:-.015em}
+body.t-eclat .hd-title p{font-family:'DM Sans',sans-serif!important;letter-spacing:.04em!important;color:var(--smoke)!important}
+body.t-eclat .back-btn{border-radius:999px!important;padding:7px 13px!important;background:var(--ctrl)!important;border:1px solid var(--rim)!important;
+  font-family:'DM Sans',sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-size:.8rem!important;color:var(--ink2)!important}
+body.t-eclat .back-btn::before,body.t-eclat .back-btn::after{content:none!important}
+body.t-eclat .ctrl-shell{max-width:1360px;width:100%;box-sizing:border-box;margin:12px auto 0!important;background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+body.t-eclat #app .srch-wrap{background:rgba(255,255,255,.86);border-color:#fff;border-radius:999px;height:46px;box-shadow:0 6px 18px -12px rgba(20,28,17,.3)}
+body.t-eclat #app .srch-wrap:focus-within{border-color:var(--ex-lime);box-shadow:0 0 0 4px rgba(139,182,46,.18)}
+body.t-eclat #app .dose-box,body.t-eclat #app .vbtns{background:rgba(255,255,255,.7);border-color:#fff;border-radius:999px;height:46px}
+body.t-eclat #app .dose-box .dose-btn,body.t-eclat #app .vbtn{border-radius:999px}
+body.t-eclat #app .vbtn-on{background:var(--ink);color:#fff;box-shadow:none}
+body.t-eclat #app .cpill{background:rgba(255,255,255,.72);border-color:#fff;padding:7px 14px;font-weight:500;transition:all .2s var(--ex-ease)}
+body.t-eclat #app .cpill:hover{background:#fff}
+body.t-eclat #app .cpill.cpill-on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 8px 18px -10px rgba(20,28,17,.55)}
+body.t-eclat #app .cpill-mgr{border-color:var(--gold2)!important}
+body.t-eclat #app .sort-sel,body.t-eclat #app .pct-toggle,body.t-eclat #app .sel-btn{background-color:rgba(255,255,255,.8);border-color:#fff;border-radius:999px}
+body.t-eclat #app .pct-toggle.on,body.t-eclat #app .sel-btn.on{background:var(--ink);color:#fff}
+body.t-eclat #app .grid{max-width:1360px;width:100%;box-sizing:border-box;margin-left:auto;margin-right:auto;gap:14px}
+body.t-eclat #app .group-hd span{font-weight:600;font-style:normal}
+body.t-eclat #app .group-hd small{font-family:var(--ex-mono);font-size:.7rem;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid #fff}
+body.t-eclat #app .group-hd::after{background:linear-gradient(90deg,var(--cb),transparent)}
+
+/* card ricetta */
+body.t-eclat #app .card{border-radius:24px;background:rgba(255,255,255,.74);border:1px solid var(--ex-line);box-shadow:var(--sh);animation:exRise .45s var(--ex-ease) both}
+@media(hover:hover){body.t-eclat #app .card:hover{transform:translateY(-3px);box-shadow:0 26px 50px -26px rgba(20,28,17,.4);border-color:#fff}}
+body.t-eclat #app .card::before{top:18px;width:4px;height:40px;background:linear-gradient(180deg,var(--ex-lime),var(--gold2))}
+body.t-eclat #app .card.multi-sel{border-color:var(--ex-lime);box-shadow:0 0 0 3px rgba(139,182,46,.28)}
+body.t-eclat #app .card-cat{background:#E9F5DC;border-color:transparent;color:var(--gold);font-weight:600}
+body.t-eclat #app .card-name{font-style:normal;font-weight:600;font-size:1.5rem}
+body.t-eclat #app .cucina-open-btn,body.t-eclat #app .card-proc-toggle,body.t-eclat #app .card-proc-add{border-radius:999px;background:rgba(255,255,255,.7)}
+body.t-eclat #app .cucina-open-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+body.t-eclat #app .card-proc{border-left-color:var(--ex-lime);background:rgba(238,242,232,.8)}
+body.t-eclat #app .act-btn{border-radius:999px;background:rgba(255,255,255,.85);border-color:#fff}
+body.t-eclat #app .tbl thead th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+body.t-eclat #app .tbl thead th.sc,body.t-eclat #app .td-sc{color:var(--gold)}
+body.t-eclat #app .tbl tbody tr{transition:background .15s}
+@media(hover:hover){body.t-eclat #app .tbl tbody tr:hover{background:rgba(139,182,46,.08)}}
+body.t-eclat #app .grid.list .card{background:transparent;border-radius:0}
+body.t-eclat #app .grid.list{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:24px;overflow:hidden;padding:0 6px}
+
+/* moltiplicatore dosi */
+body.t-eclat .cd-bar{background:rgba(238,242,232,.85);border-color:transparent;border-radius:18px}
+body.t-eclat .cd-bar.custom{background:rgba(139,182,46,.14);border-color:rgba(139,182,46,.5)}
+body.t-eclat .cd-step{border-radius:999px;border-color:#fff}
+body.t-eclat .cd-chip{border-color:#fff;background:rgba(255,255,255,.85);transition:all .18s var(--ex-ease)}
+body.t-eclat .cd-chip.on{background:var(--ink);color:#fff;box-shadow:0 6px 14px -8px rgba(20,28,17,.6)}
+body.t-eclat .cd-chip:active{scale:.94}
+
+/* ═════════════ SCHEDA RICETTA ═════════════ */
+body.t-eclat #recipePanelBg > div{max-width:780px!important;margin:clamp(0px,2vw,22px) auto 40px!important;padding-bottom:2rem!important;
+  background:rgba(255,255,255,.62);border:1px solid var(--ex-line);border-radius:32px;box-shadow:var(--shm);overflow:clip;animation:exRise .45s var(--ex-ease) both}
+@media(max-width:700px){body.t-eclat #recipePanelBg > div{margin:0 auto!important;border-radius:0;border:0;min-height:100%}}
+body.t-eclat #recipePanelBg > div > div:first-child{background:rgba(255,255,255,.78)!important;border-bottom:1px solid #fff!important;padding:12px 14px!important;gap:8px!important}
+body.t-eclat #recipePanelBg button[onclick="closeRecipePanel()"]{display:inline-flex;align-items:center;gap:4px;padding:8px 14px!important;border-radius:999px!important;
+  background:var(--ctrl)!important;border:1px solid var(--rim)!important;color:var(--ink2)!important;font:500 .82rem 'DM Sans',sans-serif!important;font-style:normal!important}
+body.t-eclat #recipePanelBg button[onclick^="openAddToDoc"],body.t-eclat #recipePanelBg button[onclick="openCucinaFromPanel()"]{
+  padding:8px 15px!important;border-radius:999px!important;font:600 .8rem 'DM Sans',sans-serif!important;letter-spacing:0!important;
+  background:rgba(255,255,255,.9)!important;border:1px solid var(--cb)!important;color:var(--ink)!important}
+body.t-eclat #recipePanelBg button[onclick="openCucinaFromPanel()"]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+body.t-eclat #rpCat{font:700 .66rem 'DM Sans',sans-serif!important;letter-spacing:.16em!important;color:var(--gold2)!important}
+body.t-eclat #rpName{font-style:normal!important;font-weight:600!important;letter-spacing:-.015em}
+body.t-eclat #rpPiatto,body.t-eclat #rpMeta{font-family:'DM Sans',sans-serif!important;font-size:.72rem!important;letter-spacing:.06em!important}
+body.t-eclat #rpProcWrap{border-left:3px solid var(--ex-lime)!important;border-radius:0 18px 18px 0!important;background:rgba(238,242,232,.9)!important}
+body.t-eclat #rpProc{font-family:'DM Sans',sans-serif!important;font-size:.92rem!important}
+body.t-eclat #rpIngList > *{transition:background .15s}
+@media(hover:hover){body.t-eclat #rpIngList > *:hover{background:rgba(139,182,46,.08)}}
+
+/* ═════════════ MODALITÀ CUCINA ═════════════ */
+body.t-eclat .ck-top{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:rgba(255,255,255,.9)}
+body.t-eclat .ck-x,body.t-eclat .ck-dose{border-radius:999px;border-color:#fff;background:rgba(255,255,255,.85)}
+body.t-eclat .ck-tabs{border-bottom:0}
+body.t-eclat .ck-tabs button{border-radius:999px;border-color:#fff;background:rgba(255,255,255,.7)}
+body.t-eclat .ck-tabs button.on{background:var(--ink);color:#fff;box-shadow:0 10px 22px -12px rgba(20,28,17,.6)}
+body.t-eclat .ck-card{background:rgba(255,255,255,.76);border-color:#fff;border-radius:26px;box-shadow:var(--sh)}
+body.t-eclat .ck-prog{height:6px;background:rgba(52,70,46,.1)}
+body.t-eclat .ck-prog i{background:linear-gradient(90deg,var(--gold2),var(--ex-lime))}
+body.t-eclat .ck-box{border-radius:50%;transition:transform .2s var(--ex-ease),background .2s}
+body.t-eclat .ck-ing.done .ck-box{background:var(--ex-olive);border-color:var(--ex-olive);animation:exPop .3s var(--ex-ease)}
+body.t-eclat .ck-big,body.t-eclat .ck-gold{background:linear-gradient(135deg,#34462E,#151914);border-radius:999px;box-shadow:0 14px 30px -14px rgba(52,70,46,.6)}
+body.t-eclat .ck-ghost,body.t-eclat .ck-btn{border-radius:999px;border-color:#fff;background:rgba(255,255,255,.8)}
+body.t-eclat .ck-timer{background:#1D241A;color:#fff;border-radius:22px}
+body.t-eclat .ck-timer .ck-btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+body.t-eclat .ck-time.end{color:#F3B657}
+body.t-eclat .ck-chip{background:#E9F5DC;color:var(--gold)}
+body.t-eclat .ck-dots button.on{background:var(--ex-lime)}
+
+/* ═════════════ BARRA IN BASSO E PULSANTI ═════════════ */
+body.t-eclat.tb-on .tabbar{background:rgba(21,25,20,.9);border-radius:999px;padding:6px;box-shadow:0 22px 44px -18px rgba(20,28,17,.65),0 0 0 1px rgba(255,255,255,.08) inset}
+body.t-eclat .tabbar button{border-radius:999px;color:rgba(238,241,234,.62)}
+body.t-eclat .tabbar button.on{color:#fff}
+body.t-eclat .tabbar button.on:not(.tb-new){background:rgba(255,255,255,.12)}
+body.t-eclat .tabbar .tb-new{background:linear-gradient(135deg,#A3CC45,#6E9A1F);color:#151914;box-shadow:0 8px 20px -8px rgba(139,182,46,.8)}
+body.t-eclat #fabWrap .fab,body.t-eclat .fab{background:linear-gradient(135deg,#34462E,#151914)!important;border-radius:50%!important;box-shadow:0 18px 36px -14px rgba(52,70,46,.65)!important;border:0!important}
+body.t-eclat .lib-btn,body.t-eclat .pd-btn2,body.t-eclat .wl-btn{border-radius:999px}
+body.t-eclat .lib-btn-dark,body.t-eclat .pd-btn1{border-radius:999px!important;background:var(--ink)!important}
+body.t-eclat .wl-btn.gold{background:linear-gradient(135deg,#34462E,#151914)!important;color:#fff!important;border-color:transparent!important}
+body.t-eclat .multi-bar{border-radius:999px!important;background:rgba(21,25,20,.92)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* finestre, impostazioni e menu: aspetto originale dell'app */
+/* biblioteca e studio */
+body.t-eclat .lib-h1,body.t-eclat .st-h1{font-style:normal;font-weight:600;letter-spacing:-.02em}
+body.t-eclat .lib-icon-btn{border-radius:999px;background:rgba(255,255,255,.85);border-color:#fff}
+
+/* ═════════════ NOTIFICHE ═════════════ */
+.ex-toast-host{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.ex-toast{display:inline-flex;align-items:center;gap:10px;background:#151914;color:#fff;font:600 .82rem 'DM Sans',sans-serif;padding:9px 18px 9px 9px;border-radius:999px;
+  box-shadow:0 18px 40px -12px rgba(20,28,17,.55);animation:exRise .4s cubic-bezier(.2,.8,.2,1) both;transition:opacity .35s,transform .35s}
+.ex-toast.out{opacity:0;transform:translateY(8px)}
+.ex-toast svg{width:24px;height:24px;border-radius:50%;background:#8BB62E;padding:6px;box-sizing:border-box;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ex-toast svg path{stroke-dasharray:14;stroke-dashoffset:14;animation:exDraw .35s .15s ease forwards}
+
+/* ═════════════ MOVIMENTO ═════════════ */
+@keyframes exRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes exPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes exDraw{to{stroke-dashoffset:0}}
+body.t-eclat button:active,body.t-eclat .cpill:active{scale:.97} /* «scale» non cancella la posizione dei pulsanti centrati */
+@media(prefers-reduced-motion:reduce){
+  body.t-eclat *,body.t-eclat *::before,body.t-eclat *::after,.ex-toast{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+
+/* ═════════════ VERSIONE STABILE: senza 3D, animazioni leggere ═════════════ */
+body.t-eclat #pwd{grid-template-columns:minmax(0,520px)!important;justify-content:center}
+body.t-eclat .ex-stage,body.t-eclat .ex-hero3d{display:none!important}
+body.t-eclat .land-top{grid-template-columns:1fr!important}
+body.t-eclat #app .card{animation:none!important}
+body.t-eclat .land-panels .panel{animation-duration:.35s!important}
