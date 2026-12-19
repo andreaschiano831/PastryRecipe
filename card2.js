@@ -29,7 +29,7 @@
   };
   function doseOf(r) { try { return cardDoseOf(r); } catch (e) { return (typeof dose === 'number' && dose > 0) ? dose : 1; } }
   function multi() { return typeof _multiMode !== 'undefined' && _multiMode; }
-  function admin() { return typeof isAdmin !== 'undefined' && isAdmin; }
+  function admin() { return (typeof isAdmin !== 'undefined' && isAdmin) || !!(window.WL && WL.pr); } /* PastryRecipe: le voci si vedono sempre, il PIN lo chiede l'azione */
   function openLab(r, mode) {
     var d = doseOf(r);
     if (!window.XL || !XL.open) { try { openRecipePanel(r); } catch (x) {} return; }

@@ -87,7 +87,7 @@
   /* ── salvare i riferimenti nella ricetta ── */
   function patch(r, fn) {
     if (window.XL && XL.rec && XL.viewOpen && (XL.rec === r || XL.rec._id === r._id)) return XL.patchRec(XL.rec, fn);
-    if (!canEdit()) { toast('Solo admin e pastry chef possono modificare la ricetta'); return false; }
+    if (!canEdit()) { if (window.WL && WL.pr) { try { adminGate(function () { patch(r, fn); }, 'Per modificare la ricetta serve il PIN admin.'); } catch (e) {} } else toast('Solo admin e pastry chef possono modificare la ricetta'); return false; }
     var nd = JSON.parse(JSON.stringify(r)); delete nd._id; fn(nd);
     try { updateRec(r, nd); Object.keys(nd).forEach(function (k) { r[k] = nd[k]; }); if (!('phc' in nd)) delete r.phc; if (!('ph' in nd)) delete r.ph; return true; } catch (e) { toast('Non riesco a salvare'); return false; }
   }
@@ -97,7 +97,7 @@
   /* ── aggiungere: scelta del file, poi «Risultato» o «Passaggio» ── */
   function pick(r, preStep) {
     if (!rid(r)) { toast('Salva prima la ricetta online, poi aggiungi le foto'); return; }
-    if (!canEdit()) { toast('Solo admin e pastry chef aggiungono foto'); return; }
+    if (!canEdit()) { if (window.WL && WL.pr) { try { adminGate(function () { pick(r, preStep); }, 'Per aggiungere foto serve il PIN admin.'); } catch (e) {} } else toast('Solo admin e pastry chef aggiungono foto'); return; }
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.style.display = 'none';
     inp.onchange = function () { var fs = [].slice.call(inp.files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name); }); inp.remove(); if (fs.length) chooser(r, fs, preStep); };
     document.body.appendChild(inp); inp.click();

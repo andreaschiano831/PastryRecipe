@@ -1621,6 +1621,8 @@ body.tb-on .tabbar{display:flex;position:fixed;left:max(10px,env(safe-area-inset
 body.tb-on #landing,body.tb-on #app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body.tb-on #fabWrap{display:none!important}
 body.tb-on .multi-bar.on{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+body.multi-on .tabbar{display:none!important}
+body.multi-on .multi-bar.on{bottom:calc(14px + env(safe-area-inset-bottom))!important;flex-wrap:nowrap!important;white-space:nowrap;width:max-content;max-width:calc(100% - 20px)!important;align-items:center;z-index:200}
 body.rd-open .tabbar,body.st-open .tabbar{display:none!important}
 .panel[data-pal="biblioteca"] .panel-bg{background:linear-gradient(155deg,#1C2135,#2A3150,#3B4470)}
 
@@ -3294,7 +3296,7 @@ function buildCard(r,idx){
     }
     hd.appendChild(acts);
   }
-  if(isAdmin){
+  {
     var _lpt=null;
     card.addEventListener('touchstart',function(){_lpt=setTimeout(function(){if(!_multiMode)toggleMultiMode(true);toggleSelCard(r,card);},600);},{passive:true});
     card.addEventListener('touchend',function(){clearTimeout(_lpt);},{passive:true});
@@ -3566,7 +3568,7 @@ function checkAdmin(){
     else appEl.classList.remove('admin-on');
   }
   if(typeof updateDrawerState==='function')updateDrawerState();
-  var selB=qs('selBtn');if(selB)selB.style.display=isAdmin?'':'none';
+  var selB=qs('selBtn');if(selB)selB.style.display='';
   if(typeof renderCats==='function')renderCats();
   renderGrid();
 }
@@ -4298,9 +4300,16 @@ function updateCucinaDose(){
 var _multiSel=[],_multiMode=false;
 function toggleMultiMode(on){
   _multiMode=on;
+  document.body.classList.toggle('multi-on',!!on);
   var sbt=qs('selBtn');if(sbt){sbt.classList.toggle('on',!!on);sbt.textContent=on?'\u2715 Fine':'\u2610 Seleziona';}
   if(!on){_multiSel=[];renderGrid();}
   var bar=qs('multiBar');if(bar){if(bar.parentNode!==document.body)document.body.appendChild(bar);bar.classList.toggle('on',on);}
+}
+function multiSelAll(){
+  var cs=[].slice.call(document.querySelectorAll('#grid .card'));
+  var all=cs.length&&cs.every(function(c){return c.classList.contains('multi-sel');});
+  cs.forEach(function(c){if(all===c.classList.contains('multi-sel'))c.click();});
+  if(!_multiMode)toggleMultiMode(false);
 }
 function updateMultiBar(){var c=qs('multiCnt');if(c)c.textContent=_multiSel.length;}
 function toggleSelCard(rec,cardEl){
@@ -8694,7 +8703,8 @@ function aiTranslate(text,lang,onProg){
 <div class="multi-bar" id="multiBar">
   <span class="fsc" style="font-size:.62rem">Selezionati:</span>
   <span class="multi-bar-cnt" id="multiCnt">0</span>
-  <button class="multi-bar-move" id="multiDocBtn" type="button" onclick="openAddToDoc(_multiSel.slice(),1)">Documento</button>
+  <button class="multi-bar-move" id="multiAllBtn" type="button" onclick="multiSelAll()">Tutte</button>
+  <button class="multi-bar-move" id="multiDocBtn" type="button" onclick="openAddToDoc(_multiSel.slice(),1)">Stampa</button>
   <button class="multi-bar-move" id="multiMoveBtn" type="button">Sposta</button>
   <button class="multi-bar-cancel" id="multiCancelBtn" type="button">&#10005;</button>
 </div>

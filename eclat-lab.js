@@ -345,7 +345,8 @@
       ['print', IC2.print, 'Stampa o aggiungi a un documento', 'Word, PDF e documenti di produzione'],
       ['prod', IC2.prod, 'Produzione del giorno', 'Foglio, preparazioni e messaggi']
     ];
-    if (canEdit) acts.push(['edit', IC2.edit, 'Modifica la ricetta', 'Ingredienti, procedimento, note']);
+    if (canEdit || WL.pr) acts.push(['edit', IC2.edit, 'Modifica la ricetta', 'Ingredienti, procedimento, note']);
+    if (WL.pr && r._c && r._id) acts.push(['del', IC2.edit, 'Elimina la ricetta', 'La togli dal ricettario']);
     (XL.moreActs || []).forEach(function (x) { try { if (!x.show || x.show(r)) acts.push([x.k, x.icon, x.t, x.s]); } catch (e) {} });
     acts.push(['card', IC2.card, 'Scheda classica', 'La vista ricetta tradizionale']);
     host.innerHTML =
@@ -365,6 +366,7 @@
         if (a === 'print') { closeSheet(); try { openAddToDoc(r, d); } catch (e) {} }
         else if (a === 'prod') { closeView(); try { PR.open(); } catch (e) {} }
         else if (a === 'edit') { closeView(); try { openEdit(r); } catch (e) {} }
+        else if (a === 'del') { closeView(); try { openCfm(r); } catch (e) {} }
         else if (a === 'card') { closeView(); try { openRecipePanel(r); } catch (e) {} }
         else { var ext = (XL.moreActs || []).filter(function (x) { return x.k === a; })[0]; if (ext) { if (ext.keep !== true) closeSheet(); try { ext.run(r, d); } catch (e) { console.warn(e); } } }
       };
@@ -457,7 +459,7 @@
         '<div class="lb-h"><span class="lb-eyebrow">Procedimento</span><span class="lb-count mono" id="lbStepN">' + (n ? doneN + ' / ' + n : '') + '</span></div>' +
         (n ? '<div class="lb-bar"><i id="lbStepFill" style="width:' + pctDone + '%"></i></div><div class="lb-steps" id="lbSteps">' + steps + '</div>' +
           '<div class="lb-foot"><span class="lb-hint">Tocca un passaggio per rileggerlo · tasti → ←</span><button type="button" class="lb-link" id="lbStepsReset">Ricomincia</button></div>'
-          : '<div class="lb-empty"><p>Nessun procedimento scritto per questa ricetta.</p>' + (WL.canEdit && WL.canEdit() ? '<button type="button" class="lb-btn dark" id="lbAddProc">Aggiungi il procedimento<i>✎</i></button>' : '') + '</div>') +
+          : '<div class="lb-empty"><p>Nessun procedimento scritto per questa ricetta.</p>' + ((WL.canEdit && WL.canEdit()) || WL.pr ? '<button type="button" class="lb-btn dark" id="lbAddProc">Aggiungi il procedimento<i>✎</i></button>' : '') + '</div>') +
         '<div class="lb-done" id="lbDone" hidden><strong>Produzione completata</strong><span>Tutti i passaggi sono fatti.</span></div>' +
       '</div>' +
       (D.info.length ? '<div class="lb-card lb-info"><span class="lb-eyebrow">Informazioni</span><p>' + D.info.map(esc).join('<br>') + '</p></div>' : '') +
@@ -843,7 +845,7 @@
   function today() { var d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
   /* modifica controllata di una ricetta (solo campi indicati) */
   XL.patchRec = function (r, mutate) {
-    if (window.WL && WL.canEdit && !WL.canEdit()) { XL.toast('Solo admin e pastry chef possono modificare la ricetta'); return false; }
+    if (window.WL && WL.canEdit && !WL.canEdit()) { if (WL.pr) { try { adminGate(function () { XL.patchRec(r, mutate); }, 'Per modificare la ricetta serve il PIN admin.'); } catch (e) {} } else XL.toast('Solo admin e pastry chef possono modificare la ricetta'); return false; }
     var nd = JSON.parse(JSON.stringify(r)); delete nd._id; mutate(nd);
     try { updateRec(r, nd); } catch (e) { XL.toast('Non riesco a salvare'); return false; }
     var f = fresh(r); [f, r].forEach(function (x) { if (!x) return; Object.keys(nd).forEach(function (k) { x[k] = nd[k]; }); ['ai_nt', 'nt', 'p'].forEach(function (k) { if (!(k in nd)) delete x[k]; }); });
@@ -856,7 +858,7 @@
   XL.procNotes = procNotes;
   XL.addNotes = function (r, lines) {
     if (!lines.length) return false;
-    if (window.WL && WL.canEdit && !WL.canEdit()) { XL.toast('Solo admin e pastry chef possono scrivere nelle note'); return false; }
+    if (window.WL && WL.canEdit && !WL.canEdit()) { if (WL.pr) { try { adminGate(function () { XL.addNotes(r, lines); }, 'Per scrivere nelle note serve il PIN admin.'); } catch (e) {} } else XL.toast('Solo admin e pastry chef possono scrivere nelle note'); return false; }
     var nd = JSON.parse(JSON.stringify(r)); delete nd._id;
     nd.nt = (r.nt ? String(r.nt).replace(/\s+$/, '') + '\n' : '') + lines.join('\n');
     try { updateRec(r, nd); } catch (e) { XL.toast('Non riesco a salvare le note'); return false; }

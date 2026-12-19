@@ -170,6 +170,41 @@
     WL.renderPanels();
     WL.applyBrand();
     WL._booted = true;
+    /* modifiche dalle schede nuove: se non sei admin chiede il PIN, poi continua */
+    ['openEdit', 'openCfm', 'openQuickProc', 'openMove', 'openMultiMove'].forEach(function (k) {
+      var f = window[k]; if (typeof f !== 'function' || f._pr) return;
+      var g = function () {
+        var a = arguments, self = this;
+        var A = false; try { A = !!isAdmin; } catch (e) {}
+        if (A) return f.apply(self, a);
+        try { adminGate(function () { f.apply(self, a); }, 'Per modificare serve il PIN admin.'); } catch (e) { f.apply(self, a); }
+      };
+      g._pr = true; window[k] = g;
+    });
+    /* all'ingresso: se hai scritto il PIN admin entri già da admin,
+       altrimenti compare la richiesta del PIN, che puoi saltare */
+    var sp = window.submitPwd;
+    if (typeof sp === 'function' && !sp._pr) {
+      window.submitPwd = function () {
+        var inp = $('pwdInp'), v = inp ? (inp.value || '') : '', was = unlocked();
+        var r = sp.apply(this, arguments);
+        if (was || !unlocked()) return r;
+        var pin = (typeof ADMIN_PIN !== 'undefined') ? ADMIN_PIN : 'MDL2025';
+        if (v === pin) {
+          try { sessionStorage.setItem('adm', '1'); localStorage.setItem('mdl_adm', new Date().toDateString()); } catch (e) {}
+          try { isAdmin = true; checkAdmin(); tbAdmin(); } catch (e) {}
+        } else if (!admin()) {
+          setTimeout(function () {
+            try {
+              adminGate(function () {}, 'Entra come amministratore per aggiungere, modificare ed eliminare ricette. Puoi anche saltare e solo consultare.');
+              var no = document.querySelector('#admGate .ag-no'); if (no) no.textContent = 'Salta';
+            } catch (e) {}
+          }, 450);
+        }
+        return r;
+      };
+      window.submitPwd._pr = true;
+    }
     try { window.boot(); } catch (e) { console.error(e); }
   };
 })();
