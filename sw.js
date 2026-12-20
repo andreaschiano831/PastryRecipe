@@ -4,7 +4,7 @@
      se è cambiata, l'app mostra «Versione nuova pronta · Aggiorna»
    · librerie esterne e font: dalla copia salvata
    · dati (Supabase, /api): mai salvati qui; le ricette offline le tiene l'app e le invia al ritorno della rete */
-var V = 'pr-v3';
+var V = 'pr-v4';
 function shellFrom(html) {
   var out = ['/', '/index.html', '/config.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'], re = /(?:src|href)="(\/[^"#?]+\.(?:js|css|png|svg|webmanifest))"/g, m;
   while ((m = re.exec(html))) if (out.indexOf(m[1]) < 0) out.push(m[1]);

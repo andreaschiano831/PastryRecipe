@@ -14,6 +14,7 @@
 (function () {
   'use strict';
   var KEY = 'wl_motion';
+  var IOS_VT = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var root = document.documentElement;
   var sysReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function level() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) {} return v || (sysReduce ? 'reduced' : 'full'); }
@@ -33,7 +34,8 @@
   var busy = false;
   /* dir: 'fwd' | 'back' | 'fade'; pair: [elemento di partenza, funzione che trova l'arrivo] */
   function vt(update, dir, pair) {
-    if (!document.startViewTransition || !M.on() || busy || document.hidden) { update(); return; }
+    /* su iPhone/iPad le View Transitions fotografano tutta la pagina e scattano: passaggio diretto */
+    if (!document.startViewTransition || !M.on() || busy || document.hidden || IOS_VT) { update(); return; }
     var from = pair && pair[0], name = 'wl-hero';
     root.dataset.vt = M.full() ? (dir || 'fade') : 'fade';
     if (from && M.full()) from.style.viewTransitionName = name;
@@ -130,7 +132,7 @@
       return function () {
         var grid = $('grid'), before = null;
         if (grid && M.on() && !busy && $('app') && $('app').classList.contains('on')) {
-          before = {}; [].forEach.call(grid.querySelectorAll('.card'), function (c, i) { if (i < 60) { var k = keyOf(c); if (k) before[k] = c.getBoundingClientRect(); } });
+          before = {}; [].forEach.call(grid.querySelectorAll('.card'), function (c, i) { if (i < 24) { var k = keyOf(c); if (k) before[k] = c.getBoundingClientRect(); } });
         }
         var res = f.apply(this, arguments);
         try { flip(grid, before); } catch (e) {}
@@ -142,7 +144,7 @@
   function keyOf(c) { var n = c.querySelector('.card-name'); return n && n.firstChild ? String(n.firstChild.nodeValue || '') : ''; }
   function flip(grid, before) {
     if (!grid || !M.on()) return;
-    var cards = [].slice.call(grid.querySelectorAll('.card'), 0, 60), first = enterGrid; enterGrid = false;
+    var cards = [].slice.call(grid.querySelectorAll('.card'), 0, 24), first = enterGrid; enterGrid = false;
     if (!cards.length) return;
     var ease = 'cubic-bezier(.2,.8,.2,1)', k = 0;
     cards.forEach(function (c) {

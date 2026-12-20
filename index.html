@@ -1622,6 +1622,15 @@ body.tb-on #landing,body.tb-on #app{padding-bottom:calc(92px + env(safe-area-ins
 body.tb-on #fabWrap{display:none!important}
 body.tb-on .multi-bar.on{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 body.multi-on .tabbar{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{touch-action:manipulation}
+#grid .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#grid .card input,#grid .card textarea{-webkit-user-select:text;user-select:text}
+body.multi-on #grid .card *{pointer-events:none!important}
+body.multi-on #grid .card{cursor:pointer;transition:box-shadow .15s,transform .15s}
+body.multi-on #grid .card:active{transform:scale(.985)}
+#grid .card.multi-sel{position:relative}
+#grid .card.multi-sel::after{content:'\2713';position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--gold2,#A8772A);color:#fff;font:700 15px/26px 'DM Sans',sans-serif;text-align:center;z-index:5;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}
 body.multi-on .multi-bar.on{bottom:calc(14px + env(safe-area-inset-bottom))!important;flex-wrap:nowrap!important;white-space:nowrap;width:max-content;max-width:calc(100% - 20px)!important;align-items:center;z-index:200}
 body.rd-open .tabbar,body.st-open .tabbar{display:none!important}
 .panel[data-pal="biblioteca"] .panel-bg{background:linear-gradient(155deg,#1C2135,#2A3150,#3B4470)}
@@ -3298,10 +3307,14 @@ function buildCard(r,idx){
   }
   {
     var _lpt=null;
-    card.addEventListener('touchstart',function(){_lpt=setTimeout(function(){if(!_multiMode)toggleMultiMode(true);toggleSelCard(r,card);},600);},{passive:true});
+    try{(window._cardRec=window._cardRec||new WeakMap()).set(card,r);}catch(x){}
+    var _lpX=0,_lpY=0;
+    card.addEventListener('touchstart',function(e){if(_multiMode||e.touches.length>1)return;var t=e.touches[0];_lpX=t.clientX;_lpY=t.clientY;if(e.target.closest('button,a,input,select,textarea'))return;clearTimeout(_lpt);_lpt=setTimeout(function(){_lpt=null;window._lpEat=Date.now();try{navigator.vibrate&&navigator.vibrate(12);}catch(x){}if(!_multiMode)toggleMultiMode(true);toggleSelCard(r,card);},550);},{passive:true});
     card.addEventListener('touchend',function(){clearTimeout(_lpt);},{passive:true});
-    card.addEventListener('touchmove',function(){clearTimeout(_lpt);},{passive:true});
-    card.addEventListener('click',function(e){if(_multiMode){e.stopPropagation();toggleSelCard(r,card);}});
+    card.addEventListener('touchcancel',function(){clearTimeout(_lpt);},{passive:true});
+    card.addEventListener('touchmove',function(e){var t=e.touches[0];if(Math.abs(t.clientX-_lpX)+Math.abs(t.clientY-_lpY)>8)clearTimeout(_lpt);},{passive:true});
+    card.addEventListener('contextmenu',function(e){if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)e.preventDefault();});
+    card.addEventListener('click',function(e){if(window._lpEat&&Date.now()-window._lpEat<700){e.stopImmediatePropagation();e.preventDefault();window._lpEat=0;return;}if(_multiMode){e.stopImmediatePropagation();toggleSelCard(r,card);}},true);
   }
   // Clic sulla card: apre la ricetta a schermo intero (non su bottoni o in selezione multipla)
   card.style.cursor='pointer';
@@ -4302,14 +4315,15 @@ function toggleMultiMode(on){
   _multiMode=on;
   document.body.classList.toggle('multi-on',!!on);
   var sbt=qs('selBtn');if(sbt){sbt.classList.toggle('on',!!on);sbt.textContent=on?'\u2715 Fine':'\u2610 Seleziona';}
-  if(!on){_multiSel=[];renderGrid();}
+  if(!on){_multiSel=[];[].forEach.call(document.querySelectorAll('#grid .card.multi-sel'),function(c){c.classList.remove('multi-sel');});}
   var bar=qs('multiBar');if(bar){if(bar.parentNode!==document.body)document.body.appendChild(bar);bar.classList.toggle('on',on);}
 }
 function multiSelAll(){
   var cs=[].slice.call(document.querySelectorAll('#grid .card'));
   var all=cs.length&&cs.every(function(c){return c.classList.contains('multi-sel');});
-  cs.forEach(function(c){if(all===c.classList.contains('multi-sel'))c.click();});
-  if(!_multiMode)toggleMultiMode(false);
+  if(all){toggleMultiMode(false);return;}
+  var byEl=window._cardRec;
+  cs.forEach(function(c){if(!c.classList.contains('multi-sel')){var r=byEl&&byEl.get(c);if(r)toggleSelCard(r,c);else c.click();}});
 }
 function updateMultiBar(){var c=qs('multiCnt');if(c)c.textContent=_multiSel.length;}
 function toggleSelCard(rec,cardEl){
@@ -5155,8 +5169,9 @@ function boot(){
   var _swX=0,_swY=0;
   var appEl2=qs('app');
   if(appEl2){
-    appEl2.addEventListener('touchstart',function(e){_swX=e.touches[0].clientX;_swY=e.touches[0].clientY;},{passive:true});
+    appEl2.addEventListener('touchstart',function(e){_swX=e.touches[0].clientX;_swY=e.touches[0].clientY;if(_swX>28||_multiMode||e.target.closest('input,textarea,select,[contenteditable]'))_swX=-999;},{passive:true});
     appEl2.addEventListener('touchend',function(e){
+      if(_swX<0)return;
       var dx=e.changedTouches[0].clientX-_swX;
       var dy=Math.abs(e.changedTouches[0].clientY-_swY);
       if(dx>80&&dy<60) goToLanding();
